@@ -1,0 +1,11 @@
+flask
+gunicorn
+torch
+sentencepiece
+transformers
+datasets
+accelerate
+evaluate
+protobuf==3.20.3
+python-docx
+pymupdf
