@@ -1,0 +1,14 @@
+# === Fichiers temporaires ===
+__pycache__/
+*.log
+*.tmp
+
+# === Modèles et artefacts lourds ===
+artifacts/
+*.pt
+*.bin
+*.model
+*.ckpt
+
+# === Données d'entraînement ===
+data/
