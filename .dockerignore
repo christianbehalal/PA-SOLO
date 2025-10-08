@@ -1,5 +1,41 @@
-.venv
+# --- Environnements locaux ---
+.venv/
+env/
+venv/
 __pycache__/
 *.pyc
-artifacts/qg_mt5/checkpoint-*
+*.pyo
+*.pyd
+*.egg-info/
+*.egg
+
+# --- Dépendances / cache ---
 *.log
+*.tmp
+*.bak
+*.swp
+*.db
+
+# --- Données et gros fichiers ---
+artifacts/
+*.zip
+*.tar
+
+# --- Configs et secrets ---
+*.pem
+*.key
+*.crt
+*.env
+.env*
+secrets/
+keys/
+
+# --- Répertoires de versionnage ---
+.git/
+.gitignore
+.dockerignore
+
+# --- Autres fichiers inutiles pour le conteneur ---
+__MACOSX/
+.DS_Store
+Thumbs.db
