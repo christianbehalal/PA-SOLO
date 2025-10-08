@@ -1,0 +1,43 @@
+name: Déploiement automatique sur EC2 GPU
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: Build & Deploy to EC2
+    runs-on: ubuntu-latest
+
+    steps:
+      #1️⃣ Récupérer le code depuis GitHub
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2️⃣ Copier les fichiers vers  EC2
+      - name: Upload project files to EC2
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: 108.129.248.170
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "."
+          target: "/home/ubuntu/PA-SOLO"
+
+      # 3️⃣ Connexion SSH et redéploiement automatique
+      - name: Build and restart Docker on EC2
+        uses: appleboy/ssh-action@v0.1.10
+        with:
+          host: 108.129.248.170
+          username: ubuntu
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            cd /home/ubuntu/PA-SOLO
+            echo "🔄 Reconstruction de l'image Docker..."
+            docker build -f Dockerfile.gpu -t pa-solo:gpu .
+            echo "🛑 Arrêt du conteneur précédent (s'il existe)..."
+            docker stop pa-solo || true && docker rm pa-solo || true
+            echo "🚀 Lancement du nouveau conteneur..."
+            docker run -d --gpus all --restart unless-stopped -p 7860:7860 --name pa-solo pa-solo:gpu
+            echo "✅ Déploiement terminé avec succès !"
