@@ -1,0 +1,37 @@
+# =========================================================
+# Dockerfile.gpu — PA-SOLO (GPU / CUDA 12.1 / PyTorch)
+# =========================================================
+FROM pytorch/pytorch:2.3.1-cuda12.1-cudnn8-runtime
+
+# 1️⃣ Dépendances système minimales
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential poppler-utils libgl1 libglib2.0-0 awscli git curl \
+ && rm -rf /var/lib/apt/lists/*
+
+# 2️⃣ Définition du dossier de travail
+WORKDIR /app
+COPY . /app
+
+# 3️⃣ Installation des dépendances Python
+RUN pip install --no-cache-dir --upgrade pip \
+ && pip install --no-cache-dir -r requirements.txt \
+ && pip install --no-cache-dir gunicorn boto3
+
+# 4️⃣ Variables d’environnement (chemins modèles + config AWS)
+ENV SPM_PATH=/app/artifacts/spm/spm.model \
+    CKPT_PATH=/app/artifacts/summarizer_v1/best_ema.pt \
+    QG_DIR=/app/artifacts/qg_mt5 \
+    S3_BUCKET=pa-solo-artifacts-eu-west-3 \
+    AWS_DEFAULT_REGION=eu-west-3 \
+    PYTHONUNBUFFERED=1 \
+    TORCH_CUDA_ARCH_LIST="Ampere;Ada"
+
+# 5️⃣ Copie du script d’entrée et permission d’exécution
+COPY entrypoint.sh /app/entrypoint.sh
+RUN chmod +x /app/entrypoint.sh
+
+# 6️⃣ Port d’écoute (Flask/Gunicorn)
+EXPOSE 7860
+
+# 7️⃣ Lancement de l’application
+ENTRYPOINT ["/app/entrypoint.sh"]
